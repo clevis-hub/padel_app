@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ court.name }} - Réservation{% endblock %}
+
+{% block body %}
+<div class="container py-3">
+
+    <h2 class="fw-bold text-center mb-2">{{ court.name }}</h2>
+    <p class="text-center text-muted mb-3">
+        {{ date|date('l d F Y')|capitalize }}
+    </p>
+
+    <div class="text-center mb-3">
+        <a href="{{ path('app_booking_court', {'id': court.id, 'date': date|date_modify('-1 day')|date('Y-m-d') }) }}"
+           class="btn btn-outline-light border-secondary btn-sm">
+            ← Jour précédent
+        </a>
+
+        <a href="{{ path('app_booking_court', {'id': court.id, 'date': date|date('Y-m-d') }) }}"
+           class="btn btn-outline-warning btn-sm fw-bold">
+            Aujourd’hui
+        </a>
+
+        <a href="{{ path('app_booking_court', {'id': court.id, 'date': date|date_modify('+1 day')|date('Y-m-d') }) }}"
+           class="btn btn-outline-light border-secondary btn-sm">
+            Jour suivant →
+        </a>
+    </div>
+
+    <div class="duration-selector d-flex gap-2 justify-content-center mb-4">
+        <a href="{{ path('app_booking_court', {'id': court.id, 'duration': 60, 'date': date|date('Y-m-d') }) }}"
+           class="btn btn-sm {{ duration == 60 ? 'btn-warning' : 'btn-outline-warning' }}">
+            60 min
+        </a>
+        <a href="{{ path('app_booking_court', {'id': court.id, 'duration': 90, 'date': date|date('Y-m-d') }) }}"
+           class="btn btn-sm {{ duration == 90 ? 'btn-warning' : 'btn-outline-warning' }}">
+            90 min
+        </a>
+    </div>
+
+    <div class="slot-list">
+        {% for slot in slots %}
+            <div class="slot-item shadow-sm p-3 rounded mb-3 d-flex justify-content-between align-items-center 
+                        {{ slot.available ? 'slot-free' : 'slot-busy' }}">
+
+                <div>
+                    <strong>{{ slot.start|date('H:i') }}</strong>
+                    → {{ slot.end|date('H:i') }}
+                </div>
+
+                {% if slot.available %}
+                    <a href="{{ path('app_booking_reserve', {
+                        'id': court.id,
+                        'start': slot.start|date('Y-m-d H:i'),
+                        'duration': duration
+                    }) }}" class="btn btn-sm btn-success fw-bold">
+                        Réserver
+                    </a>
+                {% else %}
+                    <span class="badge bg-danger">Occupé</span>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+.slot-free { background: rgba(50, 200, 50, .07); border-left: 4px solid #28a745; }
+.slot-busy { background: rgba(200, 50, 50, .07); border-left: 4px solid #dc3545; }
+</style>
+
+{% endblock %}
