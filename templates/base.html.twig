@@ -125,53 +125,81 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
 
-                {# On met déjà la structure future #}
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Réserver un terrain</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Matches à rejoindre</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Annonces joueurs</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Événements</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Rediffusions</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Boutique</a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if app.request.attributes.get('_route') == 'app_home' %}active{% endif %}"
+                        href="{{ path('app_home') }}">
+                            Accueil
+                        </a>
+                    </li>
 
-                {% if app.user %}
-                    <li class="nav-item ms-lg-3">
-                        <a class="btn btn-sm btn-warning" href="{{ path('app_account') }}">
-                            Mon compte
+                    <li class="nav-item">
+                        <a class="nav-link {% if app.request.attributes.get('_route') starts with 'app_booking' %}active{% endif %}"
+                        href="{{ path('app_booking') }}">
+                            Réserver un terrain
                         </a>
                     </li>
-                    <li class="nav-item ms-2 mt-2 mt-lg-0">
-                        <a class="btn btn-sm btn-outline-light" href="{{ path('app_logout') }}">
-                            Déconnexion
+
+                    <li class="nav-item">
+                        <a class="nav-link {% if app.request.attributes.get('_route') == 'app_matches' or app.request.attributes.get('_route') starts with 'app_matches_' %}active{% endif %}"
+                        href="{{ path('app_matches') }}">
+                            Matches à rejoindre
                         </a>
                     </li>
-                {% else %}
-                    <li class="nav-item ms-lg-3">
-                        <a class="btn btn-sm btn-outline-light" href="{{ path('app_login') }}">
-                            Connexion
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Annonces joueurs
                         </a>
                     </li>
-                    <li class="nav-item ms-2 mt-2 mt-lg-0">
-                        <a class="btn btn-sm btn-warning" href="{{ path('app_register') }}">
-                            S'inscrire
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Événements
                         </a>
                     </li>
-                {% endif %}
-            </ul>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Rediffusions
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            Boutique
+                        </a>
+                    </li>
+
+                    {% if app.user %}
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-sm btn-warning" href="{{ path('app_account') }}">
+                                Mon compte
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-2 mt-2 mt-lg-0">
+                            <a class="btn btn-sm btn-outline-light" href="{{ path('app_logout') }}">
+                                Déconnexion
+                            </a>
+                        </li>
+
+                    {% else %}
+
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-sm btn-outline-light" href="{{ path('app_login') }}">
+                                Connexion
+                            </a>
+                        </li>
+
+                        <li class="nav-item ms-2 mt-2 mt-lg-0">
+                            <a class="btn btn-sm btn-warning" href="{{ path('app_register') }}">
+                                S'inscrire
+                            </a>
+                        </li>
+
+                    {% endif %}
+                </ul>
+
         </div>
     </div>
 </nav>

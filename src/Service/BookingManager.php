@@ -35,6 +35,12 @@ class BookingManager
 
         while ($start < $end) {
 
+            $now = new \DateTimeImmutable();
+                if ($start < $now) {
+                    $start = $start->add($interval);
+                    continue;
+                }
+
             $slotEnd = (clone $start)->modify("+{$duration} minutes");
 
             // Empêche un créneau qui dépasse la fermeture

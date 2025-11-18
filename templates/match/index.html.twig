@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Matches à rejoindre{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <h1 class="fw-bold mb-4">Matches à rejoindre</h1>
+
+    {% if matches is empty %}
+        <div class="alert alert-info text-center">
+            Aucun match n’a besoin de joueurs pour le moment.
+        </div>
+    {% else %}
+
+        <div class="list-group">
+            {% for match in matches %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <h5 class="mb-1">{{ match.court.name }}</h5>
+                        <small class="text-muted">
+                            {{ match.startAt|date('d/m H:i') }} →
+                            {{ match.endAt|date('H:i') }}
+                        </small>
+                        <br>
+
+                        <small>
+                            Joueurs : {{ match.playersCount }} / {{ match.maxPlayers }}
+                        </small>
+                    </div>
+
+                    <a href="{{ path('app_matches_join', {'id': match.id}) }}"
+                       class="btn btn-sm btn-success">
+                        Rejoindre
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

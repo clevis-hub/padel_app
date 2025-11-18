@@ -29,6 +29,7 @@ class BookingController extends AbstractController
         Request $request,
         BookingManager $bookingManager
     ): Response {
+        $players = (int)($request->query->get('players', 1));
         $date = new \DateTimeImmutable($request->query->get('date', 'today'));
         $duration = (int)($request->query->get('duration', 60));
 
@@ -38,7 +39,8 @@ class BookingController extends AbstractController
             'court' => $court,
             'date' => $date,
             'duration' => $duration,
-            'slots' => $slots
+            'slots' => $slots,
+            'players' => $players,
         ]);
     }
 
@@ -54,12 +56,19 @@ class BookingController extends AbstractController
         $start = new \DateTimeImmutable($request->query->get('start'));
         $duration = (int)$request->query->get('duration', 60);
         $end = (clone $start)->modify("+{$duration} minutes");
+        $players = (int)$request->query->get('players', 1);
 
         if (!$bookingManager->isSlotAvailable($court, $start, $end)) {
             $this->addFlash('danger', 'Ce créneau n’est plus disponible.');
             return $this->redirectToRoute('app_booking_court', [
                 'id' => $court->getId()
             ]);
+
+        // Empêcher de dépasser la capacité maxi
+        if ($players > $court->getType() === '2v2' ? 4 : 2) {
+            $this->addFlash('danger', 'Nombre de joueurs invalide.');
+            return $this->redirectToRoute('app_booking_court', ['id' => $court->getId()]);
+        }
         }
 
         $booking = new Booking();
@@ -72,6 +81,8 @@ class BookingController extends AbstractController
             $court->getType() === '2v2' ? 4 : 2
         );
         $booking->setStatus('confirmed');
+        $booking->setPlayersCount($players);
+        $booking->setLevel($this->getUser()->getLevel());
 
         $em->persist($booking);
         $em->flush();

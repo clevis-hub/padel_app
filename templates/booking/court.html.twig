@@ -61,6 +61,19 @@
                 {% endif %}
 
             </div>
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                {% for n in [1,2,3,4] %}
+                    <a href="{{ path('app_booking_court', {
+                        id: court.id,
+                        date: date|date('Y-m-d'),
+                        duration: duration,
+                        players: n
+                    }) }}"
+                    class="btn btn-sm {{ players == n ? 'btn-warning' : 'btn-outline-warning' }}">
+                        {{ n }} joueur{{ n > 1 ? 's' }}
+                    </a>
+                {% endfor %}
+            </div>
         {% endfor %}
     </div>
 
