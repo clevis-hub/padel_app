@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir une date{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-3 text-center">
+        Choisir une date – {{ type == '1v1' ? 'Terrain 1v1' : 'Terrain 2v2' }}
+    </h2>
+
+    {% set month = currentMonth|date('m') %}
+    {% set year = currentMonth|date('Y') %}
+    {% set daysInMonth = currentMonth|date('t') %}
+    {% set firstDayOfWeek = currentMonth|date('N') %}
+
+    <div class="d-flex justify-content-between mb-3">
+        {# Mois précédent #}
+        {% set prevMonth = currentMonth|date_modify('-1 month') %}
+        <a class="btn btn-outline-light border-secondary btn-sm"
+           href="{{ path('app_booking_date', { type: type, month: prevMonth|date('m'), year: prevMonth|date('Y') }) }}">
+            ← Mois précédent
+        </a>
+
+        <span class="fw-semibold">
+            {{ currentMonth|date('F Y') }}
+        </span>
+
+        {# Mois suivant #}
+        {% set nextMonth = currentMonth|date_modify('+1 month') %}
+        <a class="btn btn-outline-light border-secondary btn-sm"
+           href="{{ path('app_booking_date', { type: type, month: nextMonth|date('m'), year: nextMonth|date('Y') }) }}">
+            Mois suivant →
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered bg-white">
+            <thead>
+            <tr class="text-center">
+                <th>Lun</th>
+                <th>Mar</th>
+                <th>Mer</th>
+                <th>Jeu</th>
+                <th>Ven</th>
+                <th>Sam</th>
+                <th>Dim</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% set day = 1 %}
+            {% set today = "now"|date('Y-m-d') %}
+
+            {% for row in 1..6 %}
+                <tr>
+                    {% for col in 1..7 %}
+                        {% set cellIndex = (row - 1) * 7 + col %}
+                        {% if cellIndex < firstDayOfWeek or day > daysInMonth %}
+                            <td></td>
+                        {% else %}
+                            {% set dateStr = year ~ '-' ~ month ~ '-' ~ '%02d'|format(day) %}
+                            {% set isPast = dateStr < today %}
+                            <td class="text-center align-middle">
+                                {% if isPast %}
+                                    <span class="text-muted">{{ day }}</span>
+                                {% else %}
+                                    <a href="{{ path('app_booking_time', { type: type, date: dateStr }) }}"
+                                       class="btn btn-sm btn-outline-primary w-100">
+                                        {{ day }}
+                                    </a>
+                                {% endif %}
+                            </td>
+                            {% set day = day + 1 %}
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

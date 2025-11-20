@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir un horaire{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-3 text-center">
+        Choisir un horaire – {{ type == '1v1' ? 'Terrain 1v1' : 'Terrain 2v2' }}
+    </h2>
+
+    <p class="text-center text-muted mb-4">
+        {{ date|date('l d F Y')|capitalize }}
+    </p>
+
+    {% if sessions is empty %}
+        <div class="alert alert-info text-center">
+            Aucun créneau disponible pour cette date.
+        </div>
+    {% else %}
+        <div class="list-group">
+            {% for session in sessions %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ session.start|date('H:i') }}</strong>
+                        → {{ session.end|date('H:i') }}
+                        <br>
+                        <small class="text-muted">
+                            Durée : {{ session.duration }} min •
+                            Prix : {{ session.price }}€
+                            • Terrains dispo : {{ session.freeCourts }}
+                        </small>
+                    </div>
+
+                    <a href="{{ path('app_booking_court', {
+                        type: type,
+                        date: date|date('Y-m-d'),
+                        start: session.start|date('Y-m-d H:i')
+                    }) }}" class="btn btn-sm btn-warning">
+                        Choisir
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -45,9 +45,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 10)]
     private ?string $level = null;
 
+    /**
+     * @var Collection<int, BookingParticipant>
+     */
+    #[ORM\OneToMany(targetEntity: BookingParticipant::class, mappedBy: 'user')]
+    private Collection $bookingParticipants;
+
     public function __construct()
     {
         $this->bookings = new ArrayCollection();
+        $this->bookingParticipants = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -169,6 +176,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLevel(string $level): static
     {
         $this->level = $level;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, BookingParticipant>
+     */
+    public function getBookingParticipants(): Collection
+    {
+        return $this->bookingParticipants;
+    }
+
+    public function addBookingParticipant(BookingParticipant $bookingParticipant): static
+    {
+        if (!$this->bookingParticipants->contains($bookingParticipant)) {
+            $this->bookingParticipants->add($bookingParticipant);
+            $bookingParticipant->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBookingParticipant(BookingParticipant $bookingParticipant): static
+    {
+        if ($this->bookingParticipants->removeElement($bookingParticipant)) {
+            // set the owning side to null (unless already changed)
+            if ($bookingParticipant->getUser() === $this) {
+                $bookingParticipant->setUser(null);
+            }
+        }
 
         return $this;
     }

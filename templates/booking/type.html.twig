@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver un terrain{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="fw-bold mb-4 text-center">Réserver un terrain</h1>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <a href="{{ path('app_booking_date', { type: '1v1' }) }}" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h3 class="fw-bold mb-2">Terrain 1v1</h3>
+                        <p class="text-muted mb-1">Sessions de 60 minutes</p>
+                        <small>16€ heure creuse • 20€ heure pleine</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ path('app_booking_date', { type: '2v2' }) }}" class="text-decoration-none">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        <h3 class="fw-bold mb-2">Terrain 2v2</h3>
+                        <p class="text-muted mb-1">Sessions de 90 minutes</p>
+                        <small>40€ HC • 56€ HP • 2 créneaux 60min spéciaux</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

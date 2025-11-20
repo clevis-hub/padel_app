@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Récapitulatif de la réservation{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-4 text-center">Récapitulatif</h2>
+
+    {# --- RÉCAP DE LA RÉSERVATION --- #}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <p><strong>Type de terrain :</strong> {{ type == '1v1' ? '1v1' : '2v2' }}</p>
+            <p><strong>Date :</strong> {{ date|date('l d F Y')|capitalize }}</p>
+            <p><strong>Horaire :</strong> {{ session.start|date('H:i') }} → {{ session.end|date('H:i') }}</p>
+            <p><strong>Durée :</strong> {{ session.duration }} minutes</p>
+            <p><strong>Terrain :</strong> {{ court.name }} ({{ court.isIndoor ? 'Indoor' : 'Outdoor' }})</p>
+            <p><strong>Prix de la séance :</strong> {{ session.price }}€</p>
+        </div>
+    </div>
+
+    {# --- FORMULAIRE DE CONFIGURATION AVANT VALIDATION --- #}
+    <form method="post" action="{{ path('app_booking_confirm') }}">
+
+        {# Champs cachés techniques pour la réservation #}
+        <input type="hidden" name="type" value="{{ type }}">
+        <input type="hidden" name="date" value="{{ date|date('Y-m-d') }}">
+        <input type="hidden" name="start" value="{{ session.start|date('Y-m-d H:i') }}">
+        <input type="hidden" name="court" value="{{ court.id }}">
+
+        {# --- TYPE DE PARTIE : PRIVÉE / PUBLIQUE --- #}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header fw-bold">
+                Type de partie
+            </div>
+            <div class="card-body">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="isPublic" id="partyPrivate" value="0" checked>
+                    <label class="form-check-label" for="partyPrivate">
+                        Partie privée (non visible dans la recherche de matchs)
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="isPublic" id="partyPublic" value="1">
+                    <label class="form-check-label" for="partyPublic">
+                        Partie publique (visible par les autres joueurs)
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        {# --- NIVEAU REQUIS (POUR LES PARTIES PUBLIQUES) --- #}
+        <div id="public-level-card" class="card shadow-sm border-0 mb-4 d-none">
+            <div class="card-header fw-bold">
+                Niveau requis (pour les parties publiques)
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Le match sera visible uniquement pour les joueurs de ce niveau.
+                </p>
+                <select name="level" class="form-select">
+                    <option value="2">Niveau 1–2</option>
+                    <option value="4">Niveau 3–4</option>
+                    <option value="6">Niveau 5–6</option>
+                    <option value="8">Niveau 7–8</option>
+                </select>
+            </div>
+        </div>
+
+        {# --- NOMBRE DE PLACES PAYÉES PAR LE CRÉATEUR --- #}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header fw-bold">
+                Places payées maintenant
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-2">
+                    Tu peux payer pour plusieurs joueurs. Les places restantes pourront être payées
+                    sur place ou par les joueurs qui rejoignent le match.
+                </p>
+                <select name="paidSeats" class="form-select">
+                    {% if type == '1v1' %}
+                        <option value="1">1 joueur</option>
+                        <option value="2">2 joueurs</option>
+                    {% else %}
+                        <option value="1">1 joueur</option>
+                        <option value="2">2 joueurs</option>
+                        <option value="3">3 joueurs</option>
+                        <option value="4">4 joueurs</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+
+        {# --- BOUTON DE VALIDATION --- #}
+        <div class="text-center">
+            <button type="submit" class="btn btn-success btn-lg">
+                Valider la réservation (paiement simulé)
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{# Petit JS pour afficher / cacher le bloc "niveau" selon privé/public #}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const radios = document.querySelectorAll('input[name="isPublic"]');
+    const levelCard = document.getElementById('public-level-card');
+
+    function updateLevelVisibility() {
+        const isPublic = document.querySelector('input[name="isPublic"]:checked')?.value === '1';
+        if (isPublic) {
+            levelCard.classList.remove('d-none');
+        } else {
+            levelCard.classList.add('d-none');
+        }
+    }
+
+    radios.forEach(r => r.addEventListener('change', updateLevelVisibility));
+    updateLevelVisibility();
+});
+</script>
+{% endblock %}
